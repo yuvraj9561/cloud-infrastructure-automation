@@ -6,7 +6,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Source code is available in the workspace'
+                echo 'Source code checked out from GitHub'
             }
         }
 
@@ -36,6 +36,15 @@ pipeline {
             steps {
                 dir('terraform') {
                     sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('TFLint') {
+            steps {
+                dir('terraform') {
+                    sh 'tflint --init'
+                    sh 'tflint'
                 }
             }
         }

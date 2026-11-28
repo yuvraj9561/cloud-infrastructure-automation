@@ -5,12 +5,6 @@ variable "aws_region" {
   default     = "ap-south-1"
 }
 
-variable "instance_type" {
-  description = "EC2 instance type - to be verified before deployment"
-  type        = string
-  default     = "t3.micro"
-}
-
 variable "bucket_name" {
   description = "Globally unique S3 bucket name - to be verified before deployment"
   type        = string
