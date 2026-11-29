@@ -48,6 +48,14 @@ pipeline {
                 }
             }
         }
+
+        stage('Checkov Security Scan') {
+            steps {
+                dir('terraform') {
+                    sh 'checkov --directory . --framework terraform'
+                }
+            }
+        }
     }
 
     post {
