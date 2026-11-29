@@ -2,8 +2,15 @@
 pipeline {
     agent any
 
-    stages {
+    parameters {
+        booleanParam(
+            name: 'RUN_TERRAFORM_PLAN',
+            defaultValue: false,
+            description: 'Run Terraform Plan after AWS authentication is configured'
+        )
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 echo 'Source code checked out from GitHub'
@@ -53,6 +60,19 @@ pipeline {
             steps {
                 dir('terraform') {
                     sh 'checkov --directory . --framework terraform'
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            when {
+                expression {
+                    return params.RUN_TERRAFORM_PLAN
+                }
+            }
+            steps {
+                dir('terraform') {
+                    sh 'terraform plan -input=false -refresh=false -lock=false -out=tfplan'
                 }
             }
         }
