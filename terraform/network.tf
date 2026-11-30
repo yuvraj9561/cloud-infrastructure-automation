@@ -1,8 +1,6 @@
 
 # Discover available Availability Zones in the selected region
-data "aws_availability_zones" "available" {
-  state = "available"
-}
+
 
 # Custom VPC
 resource "aws_vpc" "main" {
@@ -21,7 +19,7 @@ resource "aws_vpc" "main" {
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
-  availability_zone       = data.aws_availability_zones.available.names[0]
+  availability_zone_id    = "apse2-az1"
   map_public_ip_on_launch = false
 
   tags = {
@@ -36,7 +34,7 @@ resource "aws_subnet" "public" {
 resource "aws_subnet" "private" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.2.0/24"
-  availability_zone       = data.aws_availability_zones.available.names[1]
+  availability_zone_id    = "apse2-az3"
   map_public_ip_on_launch = false
 
   tags = {
@@ -92,4 +90,18 @@ resource "aws_route_table" "private" {
 resource "aws_route_table_association" "private" {
   subnet_id      = aws_subnet.private.id
   route_table_id = aws_route_table.private.id
+}
+
+
+# Restrict the default security group of the project VPC
+resource "aws_default_security_group" "main" {
+  vpc_id = aws_vpc.main.id
+
+  ingress = []
+  egress  = []
+
+  tags = {
+    Name    = "${local.project_name}-default-sg"
+    Project = local.project_name
+  }
 }
