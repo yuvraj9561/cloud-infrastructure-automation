@@ -13,7 +13,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Repository checked out from GitHub'
+                checkout scm
             }
         }
 
