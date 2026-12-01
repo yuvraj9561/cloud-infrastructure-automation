@@ -221,3 +221,20 @@ cloud-infrastructure-automation/
 ---
 
 **Project Status: Successfully Deployed, Verified, and Destroyed.**
+
+## Project Execution Evidence
+
+### GitHub Repository
+![GitHub Repository](screenshots/github-repository.png)
+
+### Jenkins Pipeline
+![Jenkins Pipeline](screenshots/jenkins-pipeline.png)
+
+### Checkov Security Scan
+![Checkov Scan](screenshots/checkov-scan.png)
+
+### AWS SSM Session
+![SSM Session](screenshots/ssm-session.png)
+
+### Terraform Destroy
+![Terraform Destroy](screenshots/terraform-destroy.png)
