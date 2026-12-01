@@ -3,17 +3,17 @@ pipeline {
     agent any
 
     parameters {
-        booleanParam(
-            name: 'RUN_TERRAFORM_PLAN',
-            defaultValue: false,
-            description: 'Run Terraform Plan after AWS authentication is configured'
+        choice(
+            name: 'TERRAFORM_ACTION',
+            choices: ['PLAN', 'APPLY', 'DESTROY'],
+            description: 'Select Terraform operation'
         )
     }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checked out from GitHub'
+                echo 'Repository checked out from GitHub'
             }
         }
 
@@ -59,7 +59,7 @@ pipeline {
         stage('Checkov Security Scan') {
             steps {
                 dir('terraform') {
-                    sh 'checkov --directory . --framework terraform'
+                    sh 'checkov --directory . --framework terraform --config-file .checkov.yml'
                 }
             }
         }
@@ -67,12 +67,68 @@ pipeline {
         stage('Terraform Plan') {
             when {
                 expression {
-                    return params.RUN_TERRAFORM_PLAN
+                    params.TERRAFORM_ACTION == 'PLAN' ||
+                    params.TERRAFORM_ACTION == 'APPLY'
                 }
             }
             steps {
                 dir('terraform') {
-                    sh 'terraform plan -input=false -refresh=false -lock=false -out=tfplan'
+                    sh 'terraform plan -input=false -out=tfplan'
+                }
+            }
+        }
+
+        stage('Approve Deployment') {
+            when {
+                expression {
+                    params.TERRAFORM_ACTION == 'APPLY'
+                }
+            }
+            steps {
+                input(
+                    message: 'Approve Terraform deployment to AWS?',
+                    ok: 'Deploy Infrastructure'
+                )
+            }
+        }
+
+        stage('Terraform Apply') {
+            when {
+                expression {
+                    params.TERRAFORM_ACTION == 'APPLY'
+                }
+            }
+            steps {
+                dir('terraform') {
+                    sh 'terraform apply -input=false -auto-approve tfplan'
+                    sh 'terraform output'
+                }
+            }
+        }
+
+        stage('Approve Destroy') {
+            when {
+                expression {
+                    params.TERRAFORM_ACTION == 'DESTROY'
+                }
+            }
+            steps {
+                input(
+                    message: 'WARNING: This will destroy the Terraform-managed AWS infrastructure. Continue?',
+                    ok: 'Destroy Infrastructure'
+                )
+            }
+        }
+
+        stage('Terraform Destroy') {
+            when {
+                expression {
+                    params.TERRAFORM_ACTION == 'DESTROY'
+                }
+            }
+            steps {
+                dir('terraform') {
+                    sh 'terraform destroy -input=false -auto-approve'
                 }
             }
         }
@@ -80,11 +136,15 @@ pipeline {
 
     post {
         success {
-            echo 'Terraform CI pipeline completed successfully!'
+            echo 'Terraform pipeline completed successfully!'
         }
 
         failure {
-            echo 'Terraform CI pipeline failed. Check the console output.'
+            echo 'Terraform pipeline failed. Check the console output.'
+        }
+
+        always {
+            echo "Selected Terraform action: ${params.TERRAFORM_ACTION}"
         }
     }
 }

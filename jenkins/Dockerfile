@@ -7,6 +7,14 @@ USER root
 RUN apt-get update && \
     apt-get install -y curl unzip git python3 python3-venv && \
     \
+    # Install AWS CLI v2
+    curl -fsSLo /tmp/awscliv2.zip \
+    https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.5.zip && \
+    unzip /tmp/awscliv2.zip -d /tmp && \
+    /tmp/aws/install && \
+    rm -rf /tmp/aws /tmp/awscliv2.zip && \
+    aws --version && \
+    \
     # Install Terraform
     curl -fsSLo /tmp/terraform.zip \
     https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip && \

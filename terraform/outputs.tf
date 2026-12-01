@@ -52,3 +52,28 @@ output "application_security_group_id" {
   description = "ID of the application security group"
   value       = aws_security_group.application.id
 }
+
+output "ec2_instance_id" {
+  description = "ID of the EC2 application instance"
+  value       = aws_instance.application.id
+}
+
+output "ec2_public_ip" {
+  description = "Public IP address of the EC2 instance"
+  value       = aws_instance.application.public_ip
+}
+
+output "ec2_private_ip" {
+  description = "Private IP address of the EC2 instance"
+  value       = aws_instance.application.private_ip
+}
+
+output "ec2_public_dns" {
+  description = "Public DNS name of the EC2 instance"
+  value       = aws_instance.application.public_dns
+}
+
+output "ec2_ssm_role_name" {
+  description = "IAM role attached to the EC2 instance for Systems Manager"
+  value       = aws_iam_role.ec2_ssm.name
+}
